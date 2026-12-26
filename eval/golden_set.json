@@ -1,0 +1,234 @@
+[
+  {
+    "case_id": "us_clean_saas",
+    "description": "Clean US agency retainer invoice (should verify cleanly)",
+    "expected_status": "verified",
+    "expected_flag_codes": [],
+    "extraction": {
+      "vendor_name": "Apex Digital Studio Inc",
+      "vendor_tax_id": "47-1829304",
+      "invoice_number": "INV-2026-1094",
+      "invoice_date": "2026-12-15",
+      "due_date": "2027-01-14",
+      "currency": "USD",
+      "tax_region": "us",
+      "subtotal": 2400.00,
+      "tax_amount": 192.00,
+      "discount_amount": 0.00,
+      "total_amount": 2592.00,
+      "overall_confidence": 0.96,
+      "line_items": [
+        { "description": "SEO Retainer", "quantity": 1, "unit_price": 1500.00, "line_total": 1500.00, "confidence": 0.97 },
+        { "description": "Paid Search", "quantity": 6, "unit_price": 150.00, "line_total": 900.00, "confidence": 0.95 }
+      ]
+    }
+  },
+  {
+    "case_id": "us_total_mismatch",
+    "description": "Total inflated by $100 vs subtotal + tax",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["TOTAL_MATH_MISMATCH"],
+    "extraction": {
+      "vendor_name": "Northwind Creative LLC",
+      "vendor_tax_id": "84-2938471",
+      "invoice_number": "INV-0412",
+      "invoice_date": "2026-12-01",
+      "due_date": "2026-12-31",
+      "currency": "USD",
+      "tax_region": "us",
+      "subtotal": 1250.00,
+      "tax_amount": 100.00,
+      "discount_amount": 0.00,
+      "total_amount": 1450.00,
+      "overall_confidence": 0.92,
+      "line_items": [
+        { "description": "Brand Sprint", "quantity": 1, "unit_price": 800.00, "line_total": 800.00, "confidence": 0.95 },
+        { "description": "Copywriting", "quantity": 3, "unit_price": 150.00, "line_total": 450.00, "confidence": 0.91 }
+      ]
+    }
+  },
+  {
+    "case_id": "eu_clean_vat",
+    "description": "Clean EU B2B software invoice with valid VAT prefix",
+    "expected_status": "verified",
+    "expected_flag_codes": [],
+    "extraction": {
+      "vendor_name": "Nordic Cloud GmbH",
+      "vendor_tax_id": "DE123456789",
+      "invoice_number": "EU-9081",
+      "invoice_date": "2026-12-10",
+      "due_date": "2026-12-30",
+      "currency": "EUR",
+      "tax_region": "eu",
+      "subtotal": 500.00,
+      "tax_amount": 95.00,
+      "discount_amount": 0.00,
+      "total_amount": 595.00,
+      "overall_confidence": 0.95,
+      "line_items": [
+        { "description": "EU Managed Hosting", "quantity": 2, "unit_price": 250.00, "line_total": 500.00, "confidence": 0.95 }
+      ]
+    }
+  },
+  {
+    "case_id": "uk_bad_vat",
+    "description": "UK invoice missing country VAT prefix",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["INVALID_VAT_FORMAT"],
+    "extraction": {
+      "vendor_name": "Thames Analytics Ltd",
+      "vendor_tax_id": "999888777",
+      "invoice_number": "UK-2026-11",
+      "invoice_date": "2026-12-05",
+      "due_date": "2027-01-04",
+      "currency": "GBP",
+      "tax_region": "uk",
+      "subtotal": 1000.00,
+      "tax_amount": 200.00,
+      "discount_amount": 0.00,
+      "total_amount": 1200.00,
+      "overall_confidence": 0.93,
+      "line_items": [
+        { "description": "BI Audit", "quantity": 1, "unit_price": 1000.00, "line_total": 1000.00, "confidence": 0.94 }
+      ]
+    }
+  },
+  {
+    "case_id": "line_item_math_error",
+    "description": "Qty x unit_price does not match extracted line_total",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["LINE_ITEM_MATH_MISMATCH"],
+    "extraction": {
+      "vendor_name": "BluePeak Design",
+      "vendor_tax_id": "12-3456789",
+      "invoice_number": "BP-77",
+      "invoice_date": "2026-12-02",
+      "due_date": "2026-12-20",
+      "currency": "USD",
+      "tax_region": "us",
+      "subtotal": 550.00,
+      "tax_amount": 0.00,
+      "discount_amount": 0.00,
+      "total_amount": 550.00,
+      "overall_confidence": 0.90,
+      "line_items": [
+        { "description": "UI Revisions", "quantity": 5, "unit_price": 100.00, "line_total": 550.00, "confidence": 0.91 }
+      ]
+    }
+  },
+  {
+    "case_id": "due_before_invoice_date",
+    "description": "OCR transposed month/day creating impossible due date",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["DUE_BEFORE_INVOICE_DATE"],
+    "extraction": {
+      "vendor_name": "Signal Ops Corp",
+      "vendor_tax_id": "55-1122334",
+      "invoice_number": "SIG-204",
+      "invoice_date": "2026-12-15",
+      "due_date": "2026-11-15",
+      "currency": "USD",
+      "tax_region": "us",
+      "subtotal": 400.00,
+      "tax_amount": 0.00,
+      "discount_amount": 0.00,
+      "total_amount": 400.00,
+      "overall_confidence": 0.94,
+      "line_items": [
+        { "description": "Monitoring Plan", "quantity": 1, "unit_price": 400.00, "line_total": 400.00, "confidence": 0.94 }
+      ]
+    }
+  },
+  {
+    "case_id": "discount_clean",
+    "description": "Invoice with promotional discount applied cleanly",
+    "expected_status": "verified",
+    "expected_flag_codes": [],
+    "extraction": {
+      "vendor_name": "FastMail Hosting LLC",
+      "vendor_tax_id": "77-6543210",
+      "invoice_number": "FM-882",
+      "invoice_date": "2026-12-08",
+      "due_date": "2026-12-22",
+      "currency": "USD",
+      "tax_region": "us",
+      "subtotal": 1000.00,
+      "tax_amount": 80.00,
+      "discount_amount": 100.00,
+      "total_amount": 980.00,
+      "overall_confidence": 0.95,
+      "line_items": [
+        { "description": "Annual Email Tier", "quantity": 1, "unit_price": 1000.00, "line_total": 1000.00, "confidence": 0.95 }
+      ]
+    }
+  },
+  {
+    "case_id": "low_confidence_scan",
+    "description": "Blurry scanned receipt should trigger review even if math happens to align",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["LOW_OVERALL_CONFIDENCE"],
+    "extraction": {
+      "vendor_name": "Corner Print Shop",
+      "vendor_tax_id": null,
+      "invoice_number": "CPS-19",
+      "invoice_date": "2026-12-03",
+      "due_date": null,
+      "currency": "USD",
+      "tax_region": "global",
+      "subtotal": 45.00,
+      "tax_amount": 3.60,
+      "discount_amount": 0.00,
+      "total_amount": 48.60,
+      "overall_confidence": 0.61,
+      "line_items": [
+        { "description": "Flyer Printing", "quantity": 1, "unit_price": 45.00, "line_total": 45.00, "confidence": 0.72 }
+      ]
+    }
+  },
+  {
+    "case_id": "india_gst_bad_checksum",
+    "description": "Tampered Indian GSTIN must fail mod-36 checksum verification",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["INVALID_GSTIN_CHECKSUM"],
+    "extraction": {
+      "vendor_name": "Metro Tech Pvt Ltd",
+      "vendor_tax_id": "27AABCU9603R1ZZ",
+      "invoice_number": "GST-901",
+      "invoice_date": "2026-12-10",
+      "due_date": "2026-12-25",
+      "currency": "INR",
+      "tax_region": "in_gst",
+      "subtotal": 1000.00,
+      "tax_amount": 180.00,
+      "discount_amount": 0.00,
+      "total_amount": 1180.00,
+      "overall_confidence": 0.94,
+      "line_items": [
+        { "description": "Cloud Support", "quantity": 1, "unit_price": 1000.00, "line_total": 1000.00, "confidence": 0.94 }
+      ]
+    }
+  },
+  {
+    "case_id": "subtotal_mismatch",
+    "description": "Line items sum to 300 while subtotal says 350",
+    "expected_status": "needs_review",
+    "expected_flag_codes": ["SUBTOTAL_MISMATCH", "TOTAL_MATH_MISMATCH"],
+    "extraction": {
+      "vendor_name": "ClearDesk Coworking",
+      "vendor_tax_id": "33-4455667",
+      "invoice_number": "CD-509",
+      "invoice_date": "2026-12-01",
+      "due_date": "2026-12-15",
+      "currency": "USD",
+      "tax_region": "us",
+      "subtotal": 350.00,
+      "tax_amount": 0.00,
+      "discount_amount": 0.00,
+      "total_amount": 300.00,
+      "overall_confidence": 0.89,
+      "line_items": [
+        { "description": "Hot Desk Pass", "quantity": 3, "unit_price": 100.00, "line_total": 300.00, "confidence": 0.90 }
+      ]
+    }
+  }
+]

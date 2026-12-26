@@ -1,0 +1,46 @@
+{
+  "name": "BillBridge AI — Daily 8AM KPI Digest",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "30 2 * * *" }] } },
+      "id": "1",
+      "name": "Daily Cron (8:00 AM IST)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.BILLBRIDGE_API_URL}}/internal/metrics",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-Admin-Secret", "value": "={{$env.ADMIN_METRICS_SECRET}}" }]
+        }
+      },
+      "id": "2",
+      "name": "Fetch Internal Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.OPS_ALERT_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"📊 BillBridge Daily KPI — Users: \" + $json.total_users + \" | Invoices: \" + $json.total_invoices + \" (Verified: \" + $json.verified_invoices + \", Review: \" + $json.needs_review_invoices + \") | LLM Spend: $\" + $json.total_llm_cost_usd + \" | Avg Latency: \" + $json.avg_latency_ms + \"ms\"}"
+      },
+      "id": "3",
+      "name": "Post KPI Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Daily Cron (8:00 AM IST)": { "main": [[{ "node": "Fetch Internal Metrics", "type": "main", "index": 0 }]] },
+    "Fetch Internal Metrics": { "main": [[{ "node": "Post KPI Digest", "type": "main", "index": 0 }]] }
+  }
+}

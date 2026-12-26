@@ -1,0 +1,23 @@
+{
+  "name": "BillBridge AI — Dead-Letter Error Handler",
+  "nodes": [
+    { "parameters": {}, "id": "1", "name": "Error Trigger", "type": "n8n-nodes-base.errorTrigger", "typeVersion": 1, "position": [240, 300] },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.OPS_ALERT_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"🚨 BillBridge n8n Failure in \" + $json.workflow.name + \": \" + $json.execution.error.message}"
+      },
+      "id": "2",
+      "name": "Notify On-Call Founder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Error Trigger": { "main": [[{ "node": "Notify On-Call Founder", "type": "main", "index": 0 }]] }
+  }
+}
